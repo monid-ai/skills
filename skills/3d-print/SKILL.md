@@ -109,7 +109,7 @@ All prices are as of 2026-11-28 and can change. Run `monid inspect` on each endp
 
 3. The print file. `meshy /print/multi-color`, $0.30, body `{"input_run_id": "<run id from step 2>", "max_colors": 4, "style": "realistic", "printer_brand": "bambu"}` with the user's color count and printer. `realistic` samples the texture; `cartoon` flattens color per face and suits toys with flat colors. Read `model_urls.3mf` from the output.
 
-4. Download. Save `model_urls.3mf` from step 3, `thumbnail_url` from step 2, and `model_urls.glb` from the run step 3 was given: step 2, or the `/model/resize` run when the user named a height (see Pitfalls), so the GLB and the 3MF are the same size. If the user asked for an STL, save `model_urls.stl` from step 2 when no height was requested, or from the `/model/convert` run for a sized STL (see Pitfalls). Save it as `model.stl` and tell the user it is a single-color mesh. Do this right away: the links are signed and Meshy deletes the files after three days.
+4. Download. Save `model_urls.3mf` from step 3, `thumbnail_url` from step 2, and `model_urls.glb` from the run step 3 was given: step 2, or the `/model/resize` run when the user named a height (see Pitfalls). If the user asked for an STL, save `model_urls.stl` from step 2 when no height was requested, or from the `/model/convert` run for a sized STL (see Pitfalls). Save it as `model.stl` and tell the user it is a single-color mesh. Do this right away: the links are signed and Meshy deletes the files after three days.
 
 5. Read what the 3MF really prints. A 3MF is a zip. Unzip `Metadata/project_settings.config` (JSON) and read `filament_colour` (one hex color per filament), `filament_type`, `printer_model` and `nozzle_diameter`. Report those, not the colors the user asked for: the colors are sampled from the texture, so they can come out darker or warmer than the words (a "red" robot printed `#7A283D` and `#B40D0D` in the verified run). Call the printer and nozzle what they are, the brand's default profile, and if they differ from the printer the user named, say so plainly.
 
@@ -139,6 +139,7 @@ All prices are as of 2026-11-28 and can change. Run `monid inspect` on each endp
 - `model.glb`, `model.3mf` and `thumbnail.png` (plus `model.stl` if asked), downloaded, next to `print.md`.
 - `print.md`, sections: the object and the prompt, the texture prompt (or "none"), the print file (filament colors as hex with their type, the printer model and nozzle read from the 3MF), the files, and the bill.
 - Chat reply: the thumbnail, the palette in one line, the printer preset, the file paths, and the total cost. Say the 3MF uses the brand's default profile, and that the user should open `model.3mf` in their slicer, confirm the printer, nozzle and filament mapping, and check the layers and supports before printing.
+- If the user requested a height, remind them to check the 3MF height in the slicer and scale the model uniformly to the requested height if needed.
 
 ## Report the bill
 

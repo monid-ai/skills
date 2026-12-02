@@ -20,6 +20,7 @@ or read.
 
 | Skill | What it does | Install |
 |---|---|---|
+| [`3d-print`](skills/3d-print/) | Turns a sentence into a real 3D print: a textured 3D model plus a multi-color .3mf with the user's printer preset already in it, made with Meshy on Monid. | `npx skills add monid-ai/skills -s 3d-print` |
 | [`ai-visibility`](skills/ai-visibility/) | Checks whether AI answer engines (ChatGPT, Perplexity, Gemini, Google AI Mode and AI Overviews) mention your brand, and which sources they cite. | `npx skills add monid-ai/skills -s ai-visibility` |
 | [`buyer-signals`](skills/buyer-signals/) | A daily brief of fresh buying signals for what you sell: people asking for alternatives, companies hiring for the role, and the week's trigger events. | `npx skills add monid-ai/skills -s buyer-signals` |
 | [`competitor-watch`](skills/competitor-watch/) | A weekly watch report on one to three competitors: site and pricing changes, social posts, open jobs, news, and what customers say. | `npx skills add monid-ai/skills -s competitor-watch` |

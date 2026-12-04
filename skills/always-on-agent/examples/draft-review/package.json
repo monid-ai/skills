@@ -1,0 +1,8 @@
+{
+  "name": "always-on-agent-draft-review-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "test": "node --test review.test.mjs" },
+  "dependencies": { "@pushary/server": "2.7.0" }
+}

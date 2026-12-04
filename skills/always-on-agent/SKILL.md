@@ -1,6 +1,6 @@
 ---
 name: always-on-agent
-version: 0.1.0
+version: 0.1.1
 description: Scaffolds an always-on personal AI agent like Grok Bot, Instinct, Poke or OpenClaw, phase by phase - an agent loop with sub-agents, chat plus iMessage, Slack or Telegram, its own cloud browser and sandbox, pay-per-call data tools through Monid, scheduled proactive routines, Markdown memory and nightly "dreaming". Use when the user asks to "build a personal agent", "scaffold an always-on agent", "make my agent text me on iMessage", "add memory and dreaming to my agent", or "build my own Grok Bot". A short brief in, a working Next.js project out, one shippable phase at a time.
 ---
 
@@ -158,6 +158,8 @@ Check: give a goal that needs outside data (for example "find three competitors'
 2. Put every outbound action (`sendEmail`, posting, buying, booking) behind approval: `toolApproval: { sendEmail: 'user-approval' }`.
 
 Check: ask for an email and confirm a card appears and nothing is sent until the user approves.
+
+For scheduled work where the reviewer may be away from chat, try the optional [draft review after the worker exits](examples/draft-review/README.md). Its offline example shows how a second worker can queue the same draft once after an approval, even when jobs retry.
 
 ### Phase 5: go where the user is
 

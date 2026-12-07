@@ -3,8 +3,8 @@ name: investor-shortlist
 version: 0.1.0
 description: >
   Turns one sentence about a startup into a shortlist of ten actively
-  deploying VC funds that fit it, each with a match score, the thesis that
-  fits and one thing to watch out for, made with Fund Momentum on Monid.
+  deploying VC funds that fit it, each with a match score, why it fits and
+  one thing to watch out for, made with Fund Momentum on Monid.
   Use when a founder is raising, asks which VCs or funds to pitch, wants
   lead investors for a round, or asks for "seed funds in Germany for
   climate", "best-fit investors for my AI startup", "who should I pitch".
@@ -14,7 +14,7 @@ description: >
 
 # Investor shortlist
 
-In: what the startup does, in one or two sentences, and optionally the stage and the country. Out: `shortlist.md` (ten funds that are deploying now, each with its match score, size, why it fits and a watch-out, plus the investment signals of the top funds the user picks) and the bill.
+In: what the startup does, in one or two sentences, and optionally the stage and the country. Out: `shortlist.md` (ten funds that are deploying now, each with its match score, size, why it fits and a watch-out, plus the thesis and signals of the funds the user picks; only those funds get a thesis) and the bill.
 
 This is for founders looking for investors. To source founders as an investor, use `investor-sourcing` instead.
 
@@ -102,14 +102,16 @@ All prices are as of 2026-12-07 and can change. Run `monid inspect` on each endp
 - A fund's thesis, signals and founder dos and don'ts: `fundmomentum /funds/signals`, $0.10 a call. Funds without signals return not_found and are not charged.
 - A fund's General Partners: `fundmomentum /funds/gps`, $0.10 a call.
 - Default run (one shortlist, signals for the top 3): $0.55.
-- Before the first paid call, add up the whole planned path and compare it with the cap. If it is over, ask before step 1. Keep a running total from the billed cost of each run.
+- Before the first paid call, add up the whole planned path and compare it with the cap. If it is over, ask before step 1.
+- Before every paid call, re-runs included, add the running total (billed cost of each run so far) to the next call's price. If that sum is over the cap, stop and ask the user to raise the cap or drop the call; do not make it on a price notice alone.
 
 ## Steps
 
 1. The shortlist. `fundmomentum /match`, $0.25, body `{"description": "<what the startup does>", "stage": "<stage>", "country": "<country>"}`, leaving out the fields the user did not give. It takes about 15 seconds; run with `--wait 60`. The output has `matches` (ten funds, each with `name`, `slug`, `match_score` 0-100, `fit_band`, `match_reason`, `watch_out`, `fund_size`, `stages`, `hq_country`, `last_close`, `has_signals`, `gp_count`), `candidates_considered`, `candidates_after_filter`, `filters_applied` (explicit and inferred) and `how_to_broaden`. Keep the slugs; every other step takes a slug, never a name.
 
-2. If the user wants one market only (a country, a sector, a stage), add or use instead:
-   2b. `fundmomentum /funds`, $0.01 per fund, query `{"stage": "seed", "country": "Germany", "industry": "climate_sustainability", "limit": 10}`. `industry` takes one of the enum values `monid inspect` lists (for example `ai_ml`, `developer_tools`, `fintech`, `climate_sustainability`). Read `matched`, `returned` and `next_offset`; set `limit` to what the user needs, because billing is per fund returned and upstream caps one key at 150 funds a UTC day.
+2. If the user wants one market only (a country, a sector or a stage that must hold for every fund), do not mix the two lists. Pick one path:
+   - **Shortlist path (default)**: keep `/match` and, when the user gave a country, drop every match whose `hq_country` is not that country (and every match whose `stages` lacks the stage they named). Say how many of the ten were dropped. Do not top up the list with `/funds` rows: those have no score.
+   - **Market path**: when the user asks for a market list ("seed funds in Germany for climate"), use `fundmomentum /funds` instead of `/match`, $0.01 per fund, query `{"stage": "seed", "country": "Germany", "industry": "climate_sustainability", "limit": 10}`. `industry` takes one of the enum values `monid inspect` lists (for example `ai_ml`, `developer_tools`, `fintech`, `climate_sustainability`). Each row has `name`, `slug`, `country`, `fundingStage` and `fundingStages`, `fundSize` (a display string), `website`, `lastCloseDate`, `lastCloseType`, `industries` and `url`; rows are sparse, so a missing field is omitted, not null. The response also carries `matched`, `returned`, `truncated` and `next_offset`. `/funds` returns no match score, no reason and no watch-out, and nothing like `candidates_considered`: write the market table without those columns and say the list is a filter, not a match. Set `limit` to what the user needs: billing is per fund returned, and upstream caps one key at 150 funds a UTC day.
 
 3. Go deeper. For the top funds the user picked (default the first 3 with `has_signals: true`), run `fundmomentum /funds/signals`, $0.10, query `{"slug": "<slug>"}`. Report the GP thesis, the bullish and contrarian signals and the founder dos and don'ts, in a few lines per fund.
 
@@ -120,14 +122,14 @@ All prices are as of 2026-12-07 and can change. Run `monid inspect` on each endp
 ## If a step fails
 
 - A run can show status `COMPLETED` while the provider call failed. Check `providerResponse.httpStatus` before using the output.
-- `/funds/signals` returns not_found for funds without signals (about 4%); it is not charged. Pick the next fund with `has_signals: true`.
+- `/funds/signals` returns not_found for funds without signals (about 4%); it is not charged. If the user picked that fund, report that it has no signals and do not substitute another fund. Only on the default top-three path, move on to the next fund with `has_signals: true`.
 - A slug the user typed or built from a name will not resolve. Take slugs only from `/match` or `/funds` output.
 - On `RATE_LIMITED`, wait the stated seconds and retry. Check `monid runs list` before re-running a paid call; never submit a paid call twice because `--wait` expired, resume polling the run id instead.
 
 ## Pitfalls
 
 - `/match` is LLM-scored. The same description can return a different order or different funds on a second call. Call the result a shortlist of funds that match, never a ranking of the "best" investors, and do not re-run it just to compare.
-- `/match` infers industries from the description and shows them in `filters_applied.inferred`. If they are wrong, rewrite the description, and tell the user a re-run costs $0.25.
+- `/match` infers industries from the description and shows them in `filters_applied.inferred`. If they are wrong, rewrite the description and ask before re-running: a re-run costs $0.25 and goes through the cap check like any other call.
 - `fund_size` is a display string in the fund's own currency ("$400M", "EUR 17.6M"). Report it as returned; do not convert or add sizes.
 - Report `match_reason` and `watch_out` as Fund Momentum's words, not as facts you checked. `watch_out` can be null.
 - A match is not an introduction. Tell the user to read each fund's thesis and check the partner's recent investments before reaching out.
@@ -135,7 +137,8 @@ All prices are as of 2026-12-07 and can change. Run `monid inspect` on each endp
 
 ## Deliverable
 
-- `shortlist.md`, sections: the description, stage and country used; how many funds were weighed (`candidates_considered`, `candidates_after_filter`); a table of the ten funds (name, match score, fund size, stages, HQ country, why it fits, watch-out, Fund Momentum link); the signals for the funds the user picked; partners, if asked; and the bill.
+- `shortlist.md`, sections: the description, stage and country used; how many funds were weighed (`candidates_considered`, `candidates_after_filter`); a table of the funds kept (name, match score, fund size, stages, HQ country, why it fits, watch-out, Fund Momentum link); the thesis and signals for the funds the user picked; partners, if asked; and the bill.
+- On the market path, `shortlist.md` instead has the filters used, `matched` and `returned`, and a table from `/funds` (name, fund size, country, stages, industries, last close, website, Fund Momentum link), with no score, reason or watch-out columns.
 - Chat reply: the top funds in one line each (name, score, size, why it fits), the signals in short, the file path and the total cost. Say the scores are Fund Momentum's and can change between runs.
 
 ## Report the bill

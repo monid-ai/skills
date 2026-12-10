@@ -2,9 +2,9 @@
 name: ad-image
 version: 0.1.0
 description: >
-  Turns one sentence into an ad image at 2K, 4K or 8K, and puts the words on
-  an existing image into another language without moving anything else, made
-  with Kling Image 4.0 on Monid. Use when the user wants a product or food
+  Turns one sentence into an ad image at 2K, 4K or 8K, and translates the
+  words on an existing image one text panel at a time, leaving everything
+  outside those panels untouched, made with Kling Image 4.0 on Monid. Use when the user wants a product or food
   shot for an ad, an 8K image they can crop for a banner or a billboard, or
   wants a menu, poster or sign translated in place. Also for "make a burger
   ad in 8K", "this menu board in French", "the same poster in Hindi". A
@@ -104,7 +104,7 @@ All prices are as of 2026-12-09 and can change. Run `monid inspect -p kling -e /
 - A new image at 8k: $0.157. Two at 8k in one call: $0.314 (the verified run).
 - One translated panel at 2k with one reference image: $0.066. A menu board took 4 to 7 panels per language, about $0.26 to $0.46.
 - Before the first paid call, add up the whole planned path (every image, every panel, every reference) and compare it with the cap. If it is over, ask before the first paid call, not at the call that would cross it.
-- Before every paid call, re-runs included, add the running total (billed cost of each run so far) to the next call's price. If that sum is over the cap, stop and ask the user to raise the cap or drop the call.
+- Before every paid call, re-runs included, add the running total to the next call's price. The running total is the billed cost of each finished run plus the full price of every paid run that is still running or timed out: such a run can still complete and bill, so wait for it to settle or count it at its full price. If that sum is over the cap, stop and ask the user to raise the cap or drop the call.
 
 ## Steps
 
@@ -113,10 +113,10 @@ All prices are as of 2026-12-09 and can change. Run `monid inspect -p kling -e /
 2. New image. Body `{"prompt": "<the picture>", "resolution": "<the resolution from Ask first>", "aspect_ratio": "<the shape from Ask first>", "n": <the count from Ask first>}`, with the values the user chose or accepted as defaults (2k, 16:9, 1), never fixed ones: the price and the cap check depend on them. The verified run used `"resolution": "8k", "aspect_ratio": "16:9", "n": 2`. Write the prompt as a photographer's brief: subject, setting, light, lens feel, and the details that should hold up when cropped ("individual salt crystals on the fries, tomato seeds, grill marks"). Run with `--wait 600`. Two 8k images took about two minutes; a five-image series at 2k took about nine.
 
 3. Change the words. Kling rewrites the whole image, so small text gets garbled when a busy image goes in whole. Work one panel at a time:
-   1. Crop each block of text (a menu board, a poster, a banner) with some margin, and scale the crop up to about 2048 px on its long side. Save it as JPEG.
+   1. Crop each block of text (a menu board, a poster, a banner) with some margin, to exactly one of Kling's shapes (16:9, 9:16, 1:1, 4:3, 3:4, 3:2, 2:3, 21:9): widen the margin on one side rather than squeeze the text. Scale the crop up to about 2048 px on its long side. Save it as JPEG.
    2. Upload it and get a public URL: `sfs /put` (free) with `{"path": "ad-image/<name>.jpg", "sizeBytes": <bytes>}`, then `curl -T <file> '<uploadUrl>'`, then `sfs /cat` (free) with `{"path": "ad-image/<name>.jpg", "ttl": "1d", "extension": true}`.
-   3. Run Kling with `contents: [{"type": "refer_image", "url": "<url>", "id": "p"}]` and a prompt that names it: "@p is a menu board. Recreate it exactly: same layout, colors, lettering style, prices and lighting. Change only the words, exactly as follows:" followed by every line, original then translation ("CHEESEBURGER → BURGER FROMAGE"). Give every line, numbers and prices included, and say that numbers stay as they are.
-   4. Scale the result back to the crop's size and paste it over the original, aligned on the edges and with a feathered border, so the frame, the wall and everything outside the text stay untouched.
+   3. Run Kling with `"aspect_ratio"` set to the crop's shape (never `auto`, which lets Kling pick another shape), `contents: [{"type": "refer_image", "url": "<url>", "id": "p"}]` and a prompt that names it: "@p is a menu board. Recreate it exactly: same layout, colors, lettering style, prices and lighting. Change only the words, exactly as follows:" followed by every line, original then translation ("CHEESEBURGER → BURGER FROMAGE"). Give every line, numbers and prices included, and say that numbers stay as they are.
+   4. Check the result's width and height: its shape must match the crop's. If it does not, do not paste it (it would be stretched or squashed); re-run the panel, through the cap check. Then scale it back to the crop's size and paste it over the original, aligned on the edges and with a feathered border, so the frame, the wall and everything outside the panel stay untouched. Inside the panel Kling regenerates everything, so check the whole panel, not only the words.
 
 4. Check every image before handing it over (see Pitfalls). Re-run a panel that came back wrong; each re-run goes through the cap check.
 

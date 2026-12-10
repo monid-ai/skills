@@ -142,6 +142,22 @@ All observed on 2026-11-22 and 2026-12-09.
 - Chat reply: the recommended ponds in one line each, the strongest quoted post, the positioning line, the total billed, and the two file paths.
 - Post authors are private people. Quote the title and link the post, do not print handles.
 
+## The rest of the growth team
+
+`growth-playbook` writes the page. Seven other skills in this repo each do one part of it in depth. After the playbook is written, offer the one that fits what the user wants next. Do not run them unasked: each has its own cost.
+
+| When the user wants | Skill | Install |
+|---|---|---|
+| A fuller read of what a pond is saying this week | `topic-pulse` | `npx skills add monid-ai/skills -s topic-pulse` |
+| Creators the audience already watches | `outlier-creators` | `npx skills add monid-ai/skills -s outlier-creators` |
+| How a company in the space gets its users | `growth-teardown` | `npx skills add monid-ai/skills -s growth-teardown` |
+| What competitors changed this week | `competitor-watch` | `npx skills add monid-ai/skills -s competitor-watch` |
+| Whether AI answers mention the product | `ai-visibility` | `npx skills add monid-ai/skills -s ai-visibility` |
+| Who is asking for this today | `buyer-signals` | `npx skills add monid-ai/skills -s buyer-signals` |
+| A short list of people to contact | `lead-list` | `npx skills add monid-ai/skills -s lead-list` |
+
+The map itself is in `growth-map.md` (and `growth-map.canvas` for Obsidian), next to this file.
+
 ## Report the bill
 
 End `playbook.md` and the chat reply with a table of every call, including failed ones, and the total:

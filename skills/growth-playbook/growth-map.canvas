@@ -1,0 +1,268 @@
+{
+ "nodes": [
+  {
+   "id": "g_now",
+   "type": "group",
+   "x": -1040,
+   "y": -280,
+   "width": 1600,
+   "height": 1330,
+   "color": "4",
+   "label": "Do early: first users"
+  },
+  {
+   "id": "g_later",
+   "type": "group",
+   "x": 640,
+   "y": -280,
+   "width": 440,
+   "height": 560,
+   "color": "1",
+   "label": "Later: needs money and time"
+  },
+  {
+   "id": "root",
+   "type": "text",
+   "text": "# AI startup growth\nMost die from growth, not product.\n**A system, not a trick.**",
+   "x": -300,
+   "y": -520,
+   "width": 600,
+   "height": 170,
+   "color": "5"
+  },
+  {
+   "id": "ch",
+   "type": "text",
+   "text": "## 1 Distribution\nFind your pond, not traffic",
+   "x": -1000,
+   "y": -230,
+   "width": 480,
+   "height": 130,
+   "color": "4"
+  },
+  {
+   "id": "ct",
+   "type": "text",
+   "text": "## 2 Content\nUseful even if they never buy",
+   "x": -480,
+   "y": -230,
+   "width": 480,
+   "height": 130,
+   "color": "4"
+  },
+  {
+   "id": "br",
+   "type": "text",
+   "text": "## 3 Brand\nA place in the user's mind",
+   "x": 40,
+   "y": -230,
+   "width": 480,
+   "height": 130,
+   "color": "4"
+  },
+  {
+   "id": "ch1",
+   "type": "text",
+   "text": "**Find the first pond**\n1. 2 weeks of user interviews\n2. Pick 2 or 3 places, go all in\n- Indie Hackers: one deep case a week\n- Hacker News: help first, mention last\n- Discord: join 20, give before you ask",
+   "x": -1000,
+   "y": -60,
+   "width": 480,
+   "height": 290
+  },
+  {
+   "id": "ch2",
+   "type": "text",
+   "text": "**3 tests for a channel**\n- **High intent**: there to solve a problem\n- **Conversational**: you can talk back\n- **Repeatable**: weekly beats one launch",
+   "x": -1000,
+   "y": 270,
+   "width": 480,
+   "height": 250
+  },
+  {
+   "id": "ch3",
+   "type": "text",
+   "text": "**Mistake**\nPosting everywhere, doing none well",
+   "x": -1000,
+   "y": 560,
+   "width": 480,
+   "height": 130,
+   "color": "1"
+  },
+  {
+   "id": "ct1",
+   "type": "text",
+   "text": "**3 types**\n- **How-to**: teach the method, tool comes after\n- **Breakdown**: explain what just changed\n- **Real story**: detailed enough to copy",
+   "x": -480,
+   "y": -60,
+   "width": 480,
+   "height": 290
+  },
+  {
+   "id": "ct2",
+   "type": "text",
+   "text": "**3 rules**\n- **Teach > sell**: educate the market first\n- **Depth > volume**: 2 or 3 deep pieces a week\n- **Consistency > hits**: same day, 6 months",
+   "x": -480,
+   "y": 270,
+   "width": 480,
+   "height": 290
+  },
+  {
+   "id": "ct3",
+   "type": "text",
+   "text": "**Why**\nTrust first. Then conversion is only a matter of time.",
+   "x": -480,
+   "y": 600,
+   "width": 480,
+   "height": 150
+  },
+  {
+   "id": "ct4",
+   "type": "text",
+   "text": "**Mistake**\nFeature intros and product updates",
+   "x": -480,
+   "y": 790,
+   "width": 480,
+   "height": 130,
+   "color": "1"
+  },
+  {
+   "id": "br1",
+   "type": "text",
+   "text": "**Position, and turn people away**\n- Serve everyone, serve no one\n- Homepage says who it is for\n- And who it is **not** for\n- Users feel \"made for me\"",
+   "x": 40,
+   "y": -60,
+   "width": 480,
+   "height": 290
+  },
+  {
+   "id": "seo",
+   "type": "text",
+   "text": "## 4 SEO / GEO\n6 to 12 months to work",
+   "x": 680,
+   "y": -230,
+   "width": 360,
+   "height": 130,
+   "color": "1"
+  },
+  {
+   "id": "ads",
+   "type": "text",
+   "text": "## 5 Paid ads\nBurns cash fast",
+   "x": 680,
+   "y": -70,
+   "width": 360,
+   "height": 130,
+   "color": "1"
+  },
+  {
+   "id": "sales",
+   "type": "text",
+   "text": "## 6 Direct sales\nNeeds trust, hard to scale",
+   "x": 680,
+   "y": 90,
+   "width": 360,
+   "height": 130,
+   "color": "1"
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "fromNode": "root",
+   "fromSide": "bottom",
+   "toNode": "ch",
+   "toSide": "top"
+  },
+  {
+   "id": "e2",
+   "fromNode": "root",
+   "fromSide": "bottom",
+   "toNode": "ct",
+   "toSide": "top"
+  },
+  {
+   "id": "e3",
+   "fromNode": "root",
+   "fromSide": "bottom",
+   "toNode": "br",
+   "toSide": "top"
+  },
+  {
+   "id": "e4",
+   "fromNode": "root",
+   "fromSide": "right",
+   "toNode": "seo",
+   "toSide": "top"
+  },
+  {
+   "id": "e5",
+   "fromNode": "ch",
+   "fromSide": "bottom",
+   "toNode": "ch1",
+   "toSide": "top"
+  },
+  {
+   "id": "e6",
+   "fromNode": "ch1",
+   "fromSide": "bottom",
+   "toNode": "ch2",
+   "toSide": "top"
+  },
+  {
+   "id": "e7",
+   "fromNode": "ch2",
+   "fromSide": "bottom",
+   "toNode": "ch3",
+   "toSide": "top"
+  },
+  {
+   "id": "e8",
+   "fromNode": "ct",
+   "fromSide": "bottom",
+   "toNode": "ct1",
+   "toSide": "top"
+  },
+  {
+   "id": "e9",
+   "fromNode": "ct1",
+   "fromSide": "bottom",
+   "toNode": "ct2",
+   "toSide": "top"
+  },
+  {
+   "id": "e10",
+   "fromNode": "ct2",
+   "fromSide": "bottom",
+   "toNode": "ct3",
+   "toSide": "top"
+  },
+  {
+   "id": "e12",
+   "fromNode": "br",
+   "fromSide": "bottom",
+   "toNode": "br1",
+   "toSide": "top"
+  },
+  {
+   "id": "e14",
+   "fromNode": "seo",
+   "fromSide": "bottom",
+   "toNode": "ads",
+   "toSide": "top"
+  },
+  {
+   "id": "e11",
+   "fromNode": "ct3",
+   "fromSide": "bottom",
+   "toNode": "ct4",
+   "toSide": "top"
+  },
+  {
+   "id": "e15",
+   "fromNode": "ads",
+   "fromSide": "bottom",
+   "toNode": "sales",
+   "toSide": "top"
+  }
+ ]
+}

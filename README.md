@@ -25,9 +25,7 @@ or read.
 | [`ai-visibility`](skills/ai-visibility/) | Checks whether AI answer engines (ChatGPT, Perplexity, Gemini, Google AI Mode and AI Overviews) mention your brand, and which sources they cite. | `npx skills add monid-ai/skills -s ai-visibility` |
 | [`always-on-agent`](skills/always-on-agent/) | Scaffolds an always-on personal AI agent like Grok Bot, Instinct, Poke or OpenClaw, phase by phase - an agent loop with sub-agents, chat plus iMessage, Slack or Telegram, its own cloud browser and sandbox, pay-per-call data tools through Monid, scheduled proactive routines, Markdown memory and nightly "dreaming". | `npx skills add monid-ai/skills -s always-on-agent` |
 | [`buyer-signals`](skills/buyer-signals/) | A daily brief of fresh buying signals for what you sell: people asking for alternatives, companies hiring for the role, and the week's trigger events. | `npx skills add monid-ai/skills -s buyer-signals` |
-| [`clip-shorts`](skills/clip-shorts/) | Turns a long video into vertical clips with captions and a text hook for Instagram Reels, TikTok and YouTube Shorts, using HyperFrames. | `npx skills add monid-ai/skills -s clip-shorts` |
 | [`competitor-watch`](skills/competitor-watch/) | A weekly watch report on one to three competitors: site and pricing changes, social posts, open jobs, news, and what customers say. | `npx skills add monid-ai/skills -s competitor-watch` |
-| [`edit-video`](skills/edit-video/) | Gives a talking-head video a simple first edit with HyperFrames. | `npx skills add monid-ai/skills -s edit-video` |
 | [`growth-playbook`](skills/growth-playbook/) | Turns a one-line product description into an early-stage growth playbook on one page - the two or three places your users already gather (scored on intent, conversation and repeatability), what they complain about in their own words, three pieces of content to make, and a positioning line that says who it is not for. | `npx skills add monid-ai/skills -s growth-playbook` |
 | [`growth-teardown`](skills/growth-teardown/) | Works out how a company gets its users (search, backlinks, social, ads, community, creators) and returns five plays you can copy. | `npx skills add monid-ai/skills -s growth-teardown` |
 | [`investor-shortlist`](skills/investor-shortlist/) | Turns one sentence about a startup into a shortlist of up to ten actively deploying VC funds that fit it, each with a match score, why it fits and, where Fund Momentum gives one, a watch-out, made with Fund Momentum on Monid. | `npx skills add monid-ai/skills -s investor-shortlist` |
@@ -37,15 +35,18 @@ or read.
 | [`local-leads`](skills/local-leads/) | Builds a list of local businesses worth contacting in one trade and one city, each with a reason to contact them and a short outreach draft. | `npx skills add monid-ai/skills -s local-leads` |
 | [`outlier-creators`](skills/outlier-creators/) | Finds small and mid-size creators in a niche whose recent videos far outperform their own usual numbers. | `npx skills add monid-ai/skills -s outlier-creators` |
 | [`recruiter-email`](skills/recruiter-email/) | Turns one job posting into the recruiter and the hiring manager behind it, each with a work email and its verification status, plus a first line to send. | `npx skills add monid-ai/skills -s recruiter-email` |
-| [`reverse-blog`](skills/reverse-blog/) | Turns real Reddit questions into an article that answer engines like ChatGPT and Google AI Overviews can quote. | `npx skills add monid-ai/skills -s reverse-blog` |
-| [`reverse-reddit`](skills/reverse-reddit/) | Finds the Reddit threads where people are asking for what you sell, reads each subreddit's rules, and drafts helpful replies that follow them. | `npx skills add monid-ai/skills -s reverse-reddit` |
-| [`reverse-ugc`](skills/reverse-ugc/) | Shows which creators post about a brand on TikTok and builds a list of creators for your own UGC program. | `npx skills add monid-ai/skills -s reverse-ugc` |
-| [`reverse-youtube`](skills/reverse-youtube/) | Finds the YouTube videos beating their own channel's average in your niche, breaks down their hooks, and mines the comments for what viewers loved, hated and still want answered. | `npx skills add monid-ai/skills -s reverse-youtube` |
 | [`salary-benchmark`](skills/salary-benchmark/) | Turns a role, a city and an offer into a pay benchmark: the market median and range, where the offer sits, the best paying cities and states, and the level-by-level pay ladder at the companies the user names. | `npx skills add monid-ai/skills -s salary-benchmark` |
 | [`topic-pulse`](skills/topic-pulse/) | Reports what people are saying right now about a topic, brand or product across Reddit, TikTok, Instagram, YouTube, Hacker News and news. | `npx skills add monid-ai/skills -s topic-pulse` |
-| [`trial-reels`](skills/trial-reels/) | Makes 10 variations of one short video to test on Instagram Trial Reels, each changing one thing, with a posting plan and a results sheet. | `npx skills add monid-ai/skills -s trial-reels` |
 
 <!-- SKILL_INDEX_END -->
+
+## OpenGrowth
+
+Seven skills that help you reach more users (reverse-reddit, reverse-blog, reverse-youtube, reverse-ugc, edit-video, clip-shorts, trial-reels) live in [`opengrowth/`](opengrowth/). Install them all with:
+
+```bash
+npx skills add https://github.com/monid-ai/skills/tree/main/opengrowth
+```
 
 ---
 

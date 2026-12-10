@@ -40,6 +40,14 @@ or read.
 
 <!-- SKILL_INDEX_END -->
 
+## OpenGrowth
+
+Seven skills that help you reach more users (reverse-reddit, reverse-blog, reverse-youtube, reverse-ugc, edit-video, clip-shorts, trial-reels) live in [`opengrowth/`](opengrowth/). Install them all with:
+
+```bash
+npx skills add https://github.com/monid-ai/skills/tree/main/opengrowth
+```
+
 ---
 
 ## Install

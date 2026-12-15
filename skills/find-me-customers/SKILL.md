@@ -1,15 +1,15 @@
 ---
-name: find-customers
+name: find-me-customers
 version: 0.2.0
-description: Turns one sentence describing a customer into a ranked CRM table of real people. Free LinkedIn search finds them, a LinkedIn jobs search flags companies with recent growth or marketing hiring posts (the top qualifier), a TypeSafe Jev score ranks them, and free work emails are added for the top rows. Ends in crm.csv, a simple table a bot can update every day without losing anyone's edits. Use when a founder says "find my first 10 customers", "find heads of growth at SF startups who'd buy X", "who should I pitch", "build me a lead list" or "keep my lead list fresh daily". Free Monid endpoints first (sft), Ploid paid only as a fallback.
+description: Turns one sentence describing a customer into a ranked CRM table of real people. Free LinkedIn search finds them, a LinkedIn jobs search flags companies with recent growth or marketing hiring posts (the top qualifier), an optional TypeSafe Jev score ranks them, and free work emails are added for the top rows. Ends in crm.csv, a simple table a bot can update every day without losing anyone's edits. Use when a founder says "find my first 10 customers", "find heads of growth at SF startups who'd buy X", "who should I pitch", "build me a lead list" or "keep my lead list fresh daily". Free Monid endpoints first (sft), Ploid paid only as a fallback.
 ---
 
-# Find customers
+# Find me customers
 
 In: one sentence, for example "Heads of growth at startups in San Francisco, for my product analytics tool." Optional: an existing `crm.csv` to update.
-Out: `crm.csv` (the CRM table, ranked: companies hiring for growth or marketing first, then by Jev score), `openers.md`, `dropped.csv`, `bill.md`.
+Out: `crm.csv` (the CRM table, ranked: with Jev, companies hiring for growth or marketing first, then by Jev score; with Jev off, by title match, then hiring), `openers.md`, `dropped.csv`, `bill.md`.
 
-Typical run: about 4–7 minutes (the per-company jobs searches take 5–40 s each), about $0.001 (Jev plus one jobs search per keeper company; people search and email are free). When the free email tool is locked, which is common on a key shared by several agents, the paid email fallback makes it about $0.02 per email found, $0.04–0.06 a run. Nothing is sent to anyone.
+Typical run: about 4–7 minutes (the per-company jobs searches take 5–40 s each), about $0.001 (the optional Jev score, about $0.0001, plus one jobs search per keeper company at $0.00013; people search and email are free) when the free tools answer. When the free search is locked, the paid search adds $0.005. A fully $0 run turns off Jev and the hiring check. When the free email tool is locked, which is common on a key shared by several agents, the paid email fallback makes it about $0.02 per email found, $0.04–0.06 a run. Nothing is sent to anyone.
 
 ## Prerequisites
 
@@ -97,11 +97,11 @@ monid run -p <provider> -e <endpoint> -i '<json>' --wait 120 --save <name>.run.j
 
 - `.providerResponse.httpStatus` must be 200 before you use `.output`. A run can say `COMPLETED` with a 404 or 429 inside.
 - `.billing.reportedCost.value` is the cost in **micro-dollars** (divide by 1,000,000).
-- **Rate limited.** A free call can be refused before it runs: the CLI exits 1, prints `Rate limited on sft /free/… Retry after N s`, and the `--save` file holds only `{"error":{"code":"RATE_LIMITED",…}}` (no `providerResponse`, nothing billed). Check `.error` in the saved file before `.providerResponse`. The free LinkedIn and social tools share one 50/hour and 200/day bucket per workspace, and every agent on the same key draws from it; free email has its own limits and can lock for close to an hour. Run calls one at a time, never in parallel. Wait the stated seconds and retry: the first call plus at most 2 retries. On a busy key the wait grows (1–4 s, then about 60–70 s), so leave about 70 s between free calls once you have been refused. After the 3rd refusal, or a stated wait over 5 minutes, stop using that tool for the rest of the run, for every remaining person, not just this call: use the paid fallback within the user's paid budget (see Ask first), otherwise deliver what you have and offer to finish later.
+- **Rate limited.** A free call can be refused before it runs: the CLI exits 1, prints `Rate limited on sft /free/… Retry after N s`, and the `--save` file holds only `{"error":{"code":"RATE_LIMITED",…}}` (no `providerResponse`, nothing billed). Check `.error` in the saved file before `.providerResponse`. The free LinkedIn and social tools share one 50/hour and 200/day bucket per workspace, and every agent on the same key draws from it; free email has its own limits and can lock for close to an hour. Run calls one at a time, never in parallel. If the stated wait is over 5 minutes, stop using that tool at once, without retrying. Otherwise wait the stated seconds and retry: the first call plus at most 2 retries. On a busy key the wait grows (1–4 s, then about 60–70 s), so leave about 70 s between free calls once you have been refused. After the 3rd refusal, or a stated wait over 5 minutes, stop using that tool for the rest of the run, for every remaining person, not just this call: use the paid fallback within the user's paid budget (see Ask first), otherwise deliver what you have and offer to finish later.
 
 ## State & files
 
-The CRM survives between runs, so it lives in `${XDG_DATA_HOME:-$HOME/.local/share}/monid/find-customers/<list>/` (written below as `$DEST`), where `<list>` is a short slug of the customer sentence (for example `growth-leads-sf`). Create it on the first run and `cd "$DEST"` before step 2, so every relative path in the steps and scripts below lands there: `crm.csv`, `crm-config.json`, `dropped.csv`, the `crm.<date>.bak.csv` backups and the `*.run.json` call logs. If the user names another folder, or hands you a `crm.csv` somewhere else, use that folder instead. One folder per customer sentence: a different customer is a different list.
+The CRM survives between runs, so it lives in `${XDG_DATA_HOME:-$HOME/.local/share}/monid/find-me-customers/<list>/` (written below as `$DEST`), where `<list>` is a short slug of the customer sentence (for example `growth-leads-sf`). Create it on the first run and `cd "$DEST"` before step 2, so every relative path in the steps and scripts below lands there: `crm.csv`, `crm-config.json`, `dropped.csv`, the `crm.<date>.bak.csv` backups and the `*.run.json` call logs. If the user names another folder, or hands you a `crm.csv` somewhere else, use that folder instead. One folder per customer sentence: a different customer is a different list.
 
 ## Ask first (once; accept "go" for defaults)
 
@@ -109,7 +109,8 @@ The CRM survives between runs, so it lives in `${XDG_DATA_HOME:-$HOME/.local/sha
 2. What the founder sells, in a few words. Jev needs it to judge fit. If the user won't say, score on title, place and company type only.
 3. How many emails to look up. Default 3, the top rows of the ranking. Maximum 10.
 4. Opener source. Default: role, company and hiring post (free). Option: recent LinkedIn posts (paid, $0.003 per keeper).
-5. Paid budget for fallbacks when a free tool is rate limited. Default $0.10, spent only on the fallbacks in the table above; "0" means free only. Jev and the jobs searches (about $0.001–0.0015 together) are always run. "Go" accepts the default.
+5. Paid budget for fallbacks when a free tool is rate limited. Default $0.10, spent only on the fallbacks in the table above; "0" means free only. "Go" accepts the default.
+6. Jev scoring: on by default (about $0.0001 a run). "No Jev" ranks by title match, then hiring (step 5). "Fully $0" also skips the hiring check ($0.00013 per company) and sets the paid budget to 0.
 
 If the user hands you a `crm.csv`, or one exists in `$DEST` for this customer (see State & files), this is a daily update: skip the questions and follow "Daily update" below, reading the settings from the `crm-config.json` saved next to it.
 
@@ -123,7 +124,7 @@ All prices are as of 2026-12-14 and can change. Run `monid inspect` on each paid
 |---|---|---|
 | People search | `sft /free/linkedin/search` | fallback: `ploid /linkedin/search`, $0.005 per started block of 10 results |
 | Hiring posts | — | `crawl4ai /linkedin/jobs`, $0.00013 per keeper company (always used; there is no free jobs tool) |
-| Score | — | `typesafe /systemone` (Jev), $0.042 per 1M input tokens, about $0.0001 for 10 rows |
+| Score (optional, on by default) | — | `typesafe /systemone` (Jev), $0.042 per 1M input tokens, about $0.0001 for 10 rows |
 | Email | `sft /free/people/enrich` | fallback: `ploid /enrich` with `"enrichments":["email"]`, $0.02 per email found |
 | Openers from recent posts (optional) | — | `ploid /linkedin/posts`, $0.003 per profile |
 
@@ -156,7 +157,7 @@ Use the paid fallbacks only when the free tool hit its limit, the user wants mor
    python3 -c "import json; p=json.load(open('search.run.json'))['output']['people']; json.dump([dict(r, id=f'p{i}') for i,r in enumerate(p) if r.get('company') and r.get('linkedinUrl')], open('rows.json','w'), indent=1)"
    ```
 
-3. **Score fit with Jev (paid, about $0.0001).** One call scores every row. Build the body with this script; edit `PRODUCT`, `CUSTOMER` and `INDUSTRY` from step 1. Keep `PRODUCT` to what is sold ("a product analytics tool"); fit words such as "startup" go in `CUSTOMER`. Names and URLs are left out of the state; Jev does not need them.
+3. **Score fit with Jev (optional, on by default; about $0.0001 for 10 rows, a hundredth of a cent).** One call scores every row. Build the body with this script; edit `PRODUCT`, `CUSTOMER` and `INDUSTRY` from step 1. Keep `PRODUCT` to what is sold ("a product analytics tool"); fit words such as "startup" go in `CUSTOMER`. Names and URLs are left out of the state; Jev does not need them.
 
 ```bash
 python3 - <<'EOF'
@@ -181,7 +182,9 @@ monid run -p typesafe -e /systemone -f jev.json --wait 60 --save jev.run.json > 
 
    **Fewer keepers than the user hoped** (common when the industry is narrow: the search cannot filter by industry, so in testing only 2 of 10 rows were fintech): say so, then offer one more search with the next wording of the title (`title_variants`, see `crm-config.json` below; a new set of 10, one more free search). Do not run it without asking, unless the user said "as many as you can".
 
-4. **Hiring posts for the keepers (paid, $0.00013 per company).** The top qualifier: has the keeper's company posted a growth or marketing job on LinkedIn in the last 30 days? One search per keeper company (dedupe companies), at most 10, one at a time, 5–40 s each:
+   **Jev off (the user chose "no Jev" or a fully $0 run).** Skip the call. Keep every row from step 2; drop only rows that plainly fail Jev's false criterion above: a well-known large company when a startup was asked for, a venture firm, an agency (design, media, marketing), a non-software business, the wrong industry, no real company ("Self Employed", "Stealth", "Freelance"), or a location outside the market (a city market such as "New York" means the metro area; ask once if the user meant the state). Reason: "dropped by rule, Jev off: <which>". Keep anything doubtful. Give each kept row a `title_match`: **2** when its title equals the requested title or one of `title_variants` (ignore case, punctuation and "of"); **1** when it names the same function (growth, marketing…) at lead level or above (head, VP, director, lead, chief); **0** otherwise. When the search used the exact title, most rows tie at 2 and the hiring signal decides the order; that is expected. Save all kept ids as `keep.json`, leave `jev_score` blank, and tell the user the list was not scored for fit, so it needs a closer read.
+
+4. **Hiring posts for the keepers (paid, $0.00013 per company; skipped in a fully $0 run, where `hiring` is `not checked`).** The top qualifier: has the keeper's company posted a growth or marketing job on LinkedIn in the last 30 days? One search per keeper company (dedupe companies), at most 10, one at a time, 5–40 s each. **Placeholder employers** (Stealth, Stealth Startup, Stealth Mode, Self-employed, Freelance, Confidential, Independent, a blank company): skip the search, set `hiring` = `unknown`, and skip the email lookup too, since no domain can be checked (tested: "Stealth Startup" matched an unrelated stealth company's listing and ranked a row first on a false signal). If the config has `jobs_query`, use `"<Company> <jobs_query>"` instead of `"<Company> marketing"`:
 
 ```bash
 monid run -p crawl4ai -e /linkedin/jobs -i '{"query":"<Company> marketing","location":"United States","posted":"month","limit":25}' --wait 120 --save jobs-p0.run.json > /dev/null
@@ -228,7 +231,7 @@ print(sum(v["hiring"] == "yes" for v in out.values()), "of", len(out), "keepers 
 EOF
 ```
 
-5. **Rank.** Sort keepers by `hiring` (`yes` first, then `no` and `unknown`), then by Jev score, high to low; ties by the newer `hiring_date`, then search order. Number them `rank` 1, 2, 3… This is the order of the CRM table.
+5. **Rank.** With Jev: sort keepers by `hiring` (`yes` first, then `no`, `unknown` and `not checked`), then by Jev score, high to low; ties by the newer `hiring_date`, then search order (on a daily run: the previous rank, with new rows after existing ones). Without Jev: sort by `title_match` (2, 1, 0), then `hiring` in the same order, then search order. Number them `rank` 1, 2, 3… This is the order of the CRM table.
 
 6. **Work email for the top rows (free, unverified).** By rank, the number the user asked for (default 3). One call per person, using the LinkedIn URL (a name can match someone else). Wait 21 seconds between calls (3/minute limit). Each takes 10–75 s.
 
@@ -238,7 +241,7 @@ EOF
 
    200: `.output.email`, `.output.verified`, `.output.employer.domain` (`employer.name` is usually null). Check the domain against the company: it should look like the company name (Clay → clay.com, ResolveAI → resolve.ai). If it clearly belongs to another organisation, keep the address but set `email_status` to `unverified, other domain: <domain>` and do not use it in the opener list. `verified: true` means the source says it checked the address; write `verified by source` instead of `unverified`, but still never call it guaranteed. 404: no email found; leave it blank, do not guess a pattern. 503: send it once more a minute later.
 
-   Paid fallback (free email rate limited, or the user asked for matched emails), within the paid budget: `monid run -p ploid -e /enrich -i '{"linkedin_url":"<url>","enrichments":["email"]}' --wait 150 --save …` (the key is `linkedin_url`, not `url`). It bills $0.02 only when an email is found. The result is `.output.data.email` with `value`, `confidence` (`guess`, `strong`, `verified`) and `verification_status`; there is no employer field, so check the address's own domain. A 504 is not billed; retry it once.
+   Paid fallback (free email rate limited, or the user asked for matched emails), within the paid budget: `monid run -p ploid -e /enrich -i '{"linkedin_url":"<url>","enrichments":["email"]}' --wait 150 --save …` (the key is `linkedin_url`, not `url`). It bills $0.02 only when an email is found. The result is `.output.data.email` with `value`, `confidence` (`guess`, `strong`, `verified`) and `verification_status`; there is no employer field, so check the address's own domain. A 504 is not billed; retry it once. Two 504s: `email_status` = `not looked up (paid lookup timed out)`. A 200 with a null email is not billed: `not found`.
 
    **Personal addresses** (either path): if the address is at a webmail domain (gmail.com, outlook.com, hotmail.com, yahoo.com, icloud.com, proton.me, and similar), do not store or show it. Set `email_status` to `not found (personal address discarded)`; a paid lookup is still billed, so count it in the bill. This skill only keeps work addresses.
 
@@ -252,55 +255,76 @@ One row per person. Write it with a CSV library (titles and locations contain co
 
 | Column | Filled by | Meaning |
 |---|---|---|
-| `rank` | skill | 1 = best. Hiring `yes` first, then Jev score (step 5). Recomputed every run |
+| `rank` | skill | 1 = best. With Jev: hiring `yes` first, then Jev score. Jev off: `title_match`, then hiring (step 5). Recomputed every run |
 | `name`, `title`, `company`, `location` | skill | From the search (updated if the profile changes) |
 | `linkedin_url` | skill | The key |
-| `hiring` | skill | `yes`, `no` or `unknown`: a growth or marketing LinkedIn job post at the company in the last 30 days |
+| `hiring` | skill | `yes`, `no`, `unknown` (the check failed) or `not checked` (fully $0 run): a growth or marketing LinkedIn job post at the company in the last 30 days |
 | `hiring_post`, `hiring_date`, `hiring_url`, `hiring_count` | skill | The newest matching listing, and how many matched |
-| `jev_score` | skill | 0–1, two decimals |
-| `work_email`, `email_status` | skill | `email_status` is `unverified`, `verified by source`, `unverified, other domain: <domain>`, `matched (paid, <confidence>)` with Ploid's `confidence` (`guess`, `strong` or `verified`), `not found`, `not found (personal address discarded)` or `not looked up` |
+| `jev_score` | skill | 0–1, two decimals; blank when Jev is off |
+| `title_match` | skill | 2, 1 or 0 (step 3, Jev off); blank when Jev is on |
+| `work_email`, `email_status` | skill | `email_status` is `unverified`, `verified by source`, `unverified, other domain: <domain>`, `matched (paid, <confidence>)` with Ploid's `confidence` (`guess`, `strong` or `verified`), `not found`, `not found (personal address discarded)`, `not looked up`, `not looked up (paid lookup timed out)` or `not looked up (placeholder employer)`; append `, other domain: <domain>` to any of the found statuses when the address belongs to another organisation (not used in openers) |
 | `opener` | skill, once | Written when the row is created; never rewritten after |
 | `stage` | user or bot | `new` when created. The user or their bot moves it: `contacted`, `replied`, `meeting`, `won`, `lost`, `skip` |
 | `notes` | user | Free text. The skill only appends dated lines that start with `[auto]` |
 | `first_seen`, `last_checked`, `last_changed` | skill | Dates, YYYY-MM-DD. On the first run all three are today |
 | `source` | skill | Endpoints used for the row, including the email path, for example `sft search; crawl4ai jobs; ploid email` |
 
-Column order, exactly: `rank, name, title, company, location, linkedin_url, hiring, hiring_post, hiring_date, hiring_url, hiring_count, jev_score, work_email, email_status, opener, stage, notes, first_seen, last_checked, last_changed, source`. A bot can rely on these names; add new columns only at the end.
+Column order, exactly: `rank, name, title, company, location, linkedin_url, hiring, hiring_post, hiring_date, hiring_url, hiring_count, jev_score, work_email, email_status, opener, stage, notes, first_seen, last_checked, last_changed, source, title_match`. A bot can rely on these names; add new columns only at the end.
 
 `crm-config.json`, saved next to it, holds what the daily run needs:
 
 ```json
 {"product": "a product analytics tool", "customer": "a growth leader at a startup in the San Francisco Bay Area", "industry": "",
  "title_variants": ["Head of Growth", "VP Growth", "Growth Lead", "Director of Growth", "Head of Marketing"], "next_title": 1,
- "location": "San Francisco", "jobs_location": "United States", "emails_per_day": 3, "opener_source": "role", "paid_budget": 0.10}
+ "location": "San Francisco", "jobs_location": "United States", "emails_per_day": 3, "opener_source": "role", "paid_budget": 0.10, "jev": true, "hiring_check": true}
 ```
 
-`next_title` is the index in `title_variants` the next run searches; each run uses it and then adds 1, wrapping to 0 at the end. A config without `next_title` (older version) starts at 1; a missing key in general takes the default above, and you write the full config back.
+`next_title` is the index in `title_variants` the next run searches (see Daily update for when it advances). `opener_source` is `role` (role, company and hiring post; free) or `posts` (recent LinkedIn posts; $0.003 per new row). `source` uses short endpoint names separated by `; `: `sft search`, `ploid search`, `crawl4ai jobs`, `typesafe jev`, `sft email`, `ploid email`.
 
 `dropped.csv` columns: `name, title, company, location, linkedin_url, jev_score, reason, date`. A daily run appends to it and never re-adds a dropped URL to the table unless its title or company changed.
 
 ## Daily update (for a bot or a scheduled agent)
 
-Run once a day against the existing `crm.csv`. Cost is about $0.001–0.0015 per run (plus $0.02 per paid email when free email is locked), and it uses about 1 free people search and up to 3 free emails a day.
+Run once a day against the existing `crm.csv`. It uses about 1 free people search and up to 3 emails a day. Cost is about $0.001–0.0015 per run when the free tools answer. On a busy shared key, plan for about $0.065: the paid people search ($0.005) plus 3 paid emails ($0.06); this happened on all three test days.
 
-1. Read `crm.csv` and `crm-config.json`. Back up the table as `crm.<date>.bak.csv`.
-2. Search people (step 2) with `title_variants[next_title]`, then add 1 to `next_title` (wrap to 0) and save the config. Skip people already in the table or in `dropped.csv`.
-3. Jev (step 3) for the new people only. Existing rows keep their score unless their title or company changed; then score them again in the same call.
-4. Hiring check (step 4) for new keepers **and existing rows whose stage is `new`, `contacted` or `replied`**, at most 10 companies a day, oldest `last_checked` first. Rows not checked today keep their hiring fields.
+**What it can and cannot see.** Each day searches a different title wording, so existing people are rarely found again: their title, company and location are not refreshed by this skill. To catch job changes among existing rows, re-read their LinkedIn profiles separately (for example weekly).
+
+1. Read `crm.csv`, `crm-config.json` and `dropped.csv`. Back up the table as `crm.<date>.bak.csv` (add `-2`, `-3` if that name exists).
+   - **Older config:** a missing key takes the default above; keep values that are present, even if the default differs (an old `jobs_location` of a metro stays); keep unknown keys as they are. A missing `next_title` starts at 1. Write the full config back at the end.
+   - **Older `crm.csv`:** add any missing column from the column order above at the end, blank; never reorder or drop columns.
+   - **Older `dropped.csv`:** if its header is not the 8 columns above, rewrite it with those 8 first and any old extra columns after them, leaving `date` blank on old rows, before appending.
+2. Search people (step 2) with `title_variants[next_title]`. The paid search fallback is allowed within `paid_budget`. Add 1 to `next_title` (wrap to 0) when a search, free or paid, returned 200 or 404; when none ran, keep it for tomorrow. Skip people already in the table or in `dropped.csv`. Clean names, for new and existing rows: remove emoji and symbols at the start and end ("✨Madhavi Rajan" → "Madhavi Rajan").
+3. Jev (step 3) for the new people only, when `jev` is true in the config; otherwise the Jev-off path (title match). Existing rows keep their score.
+4. Hiring check (step 4), skipped when `hiring_check` is false, at most 10 companies a day, in this order: new keepers by Jev score; then existing rows (stage `new`, `contacted` or `replied`) whose `hiring_date` is more than 30 days old (a blank date does not qualify); then the other existing rows in those stages by oldest `last_checked`, ties by current rank. Rows at `skip`, `won` or `lost` are never checked. Give existing rows the id `x<rank>` (or `x-<row number>` when the rank is blank), add them to `rows.json` with their `company`, and put every row to check in `keep.json`; the build script then works unchanged. Rows not checked today keep their hiring fields, except that a `yes` whose `hiring_date` is now more than 30 days old becomes `no` with the note `[auto] <date>: hiring post expired`.
 5. Upsert by `linkedin_url`:
-   - **New person, Jev ≥ 0.5:** add with `stage` = `new`, `first_seen` = today, an opener, and an email if under `emails_per_day`. Below 0.5 goes to `dropped.csv`, not the table.
-   - **Existing person:** update `title`, `company`, `location`, the hiring columns, `jev_score` and `last_checked`. Never touch `stage`, `opener` or the user's text in `notes`.
-   - **Something changed** (hiring went from `no` to `yes`, a newer hiring post, a new title or company): set `last_changed` = today and append `[auto] <date>: <what changed>` to `notes`. A person who changed company keeps their row; say so in the summary.
+   - **New person, Jev ≥ 0.5 (or kept on the Jev-off path):** add with `stage` = `new`, `first_seen` = `last_checked` = `last_changed` = today, and an opener.
+   - **Existing person checked today:** update the hiring columns and `last_checked` (the date of the last hiring check). Never touch `stage`, `opener` or the user's text in `notes`.
+   - **Something changed:** `hiring` changed in either direction (`no`→`yes`, `yes`→`no`, `unknown`→`yes`), a newer `hiring_post`, or `hiring_count` changed: set `last_changed` = today and append `[auto] <date>: <what changed>` to `notes`, separated from earlier text by ` | `.
    - **Never delete a row.** People not found today stay as they are.
-6. Recompute `rank` over all rows except `stage` = `won`, `lost` or `skip` (those keep their rank blank and sort last).
-7. Report a short diff: new rows, rows that started hiring, rows that changed, and the bill. "Nothing new today" is a valid report.
+6. **Emails,** up to `emails_per_day`: new rows by rank first, then existing rows still `not looked up`, by rank.
+7. Recompute `rank` over all rows except `stage` = `won`, `lost` or `skip` (those keep their rank blank and sort last). Ties as in step 5.
+8. Append today's openers to `openers.md` under a dated heading, and write the bill to `bill.<date>.md`.
+9. Report a short diff: new rows, rows whose hiring changed, other changes, people Jev (or the rule) dropped today, and the bill. "Nothing new today" is a valid report.
 
 ## If a step fails
 
 - People search 404 after widening: tell the user the free index found no one. Offer `ploid /linkedin/search` with `{"filters":{"title":"…","location":"…"},"limit":10}` ($0.005 for up to 10).
-- Free search limit reached: same Ploid call. Its rows are in `.output.data.items[]` (`fullName`, `headline`, `location`, `profileUrl`); the headline usually holds "Title — Company", so split it into `title` and `company` before the hiring step.
+- Free search limit reached: same Ploid call. Its rows are in `.output.data.items[]` (`fullName`, `headline`, `location`, `profileUrl`); convert them to the step 2 row shape before the hiring step:
+
+```bash
+python3 - <<'EOF'
+import json, re
+items = json.load(open("psearch.run.json"))["output"]["data"]["items"]
+rows = []
+for i, p in enumerate(items):
+    parts = re.split(r"\s+(?:—|–|-|at|@)\s+", p.get("headline") or "", maxsplit=1)
+    title, company = (parts + [""])[:2]
+    rows.append({"id": f"p{i}", "name": p["fullName"], "title": title.strip(), "company": company.strip(), "location": p.get("location"), "linkedinUrl": p["profileUrl"]})
+json.dump(rows, open("rows.json", "w"), indent=1)
+EOF
+```
 - Jobs search fails twice for a company: its rows get `hiring` = `unknown` (the build step does this when the run file has no 200), ranked after `yes` together with `no`; say so.
-- Jev error: retry once. If it still fails, deliver the table ranked by hiring only, with `jev_score` blank, and say so.
+- Jev error: retry once. If it still fails, switch to the Jev-off path for this run and say so.
 - Email 404 for every row: report "no emails found" rather than switching to paid on your own.
 
 ## Pitfalls
@@ -314,10 +338,10 @@ Run once a day against the existing `crm.csv`. Cost is about $0.001–0.0015 per
 
 - `crm.csv`: the CRM table above, ranked.
 - `crm-config.json`: the settings for the daily update.
-- `dropped.csv`: rows Jev scored below 0.5 (or you overrode), with score and reason.
+- `dropped.csv`: rows Jev scored below 0.5 (or you overrode), or, with Jev off, rows dropped by rule, with score (blank when Jev is off) and reason.
 - `openers.md`: one line per keeper, with the reason (the hiring post, the role, or the post it refers to and its date).
 - `bill.md`: the bill table below.
-- Chat reply: the top of the table (rank, name, title, company, hiring post and date, score, email status), how many were dropped and why, how many companies are hiring, the bill, and one line on running the daily update. Remind the user that they send the messages, not the agent.
+- Chat reply: the top of the table (rank, name, title, company, hiring post and date, Jev score or, with Jev off, title match, email status), how many were dropped and why, how many companies are hiring, the bill, and one line on running the daily update. Remind the user that they send the messages, not the agent.
 
 ## Report the bill
 

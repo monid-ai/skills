@@ -1,14 +1,14 @@
 ---
-name: is-this-person-real
+name: people-search
 version: 0.1.0
-description: Checks whether someone who contacted you is who they say they are. Takes a screenshot of a DM or email, or a name plus claimed company, title, LinkedIn URL or X handle, cross-checks free LinkedIn search, the free LinkedIn profile and the free X profile, and returns REAL, CHECK, COPYCAT or NOT FOUND with reasons. Handles namesakes and copycat profiles, including when the profile you were sent is the copycat. Use for "is this person real?", "is this recruiter legit?", "check this sender", "does this person actually work at X?". Free Monid endpoints first (sft), Ploid paid only as a fallback.
+description: Checks whether someone who contacted you is who they say they are. Takes a screenshot of a DM or email, or a name plus claimed company, title, LinkedIn URL or X handle, cross-checks free LinkedIn search, the free LinkedIn profile and the free X profile, and returns REAL, CHECK, COPYCAT, NOT FOUND or INCOMPLETE with reasons, plus an optional TypeSafe Jev score (on by default, a fraction of a cent) for "real person at the claimed company" and "worth replying to vs scam or spam". Handles namesakes and copycat profiles, including when the profile you were sent is the copycat. Use for "is this person who they say they are?", "is this recruiter legit?", "check this sender", "does this person actually work at X?". Free Monid endpoints first (sft), Ploid paid only as a fallback.
 ---
 
-# Is this person real?
+# People search
 
-In: a screenshot of a message, or text such as "Guillermo Rauch, CEO of Vercel, @rauchg". Out: a verdict card (REAL, CHECK, COPYCAT or NOT FOUND), the evidence for and against, the profile the verdict is about, and the bill.
+In: a screenshot of a message, or text such as "Guillermo Rauch, CEO of Vercel, @rauchg". Out: a verdict card (REAL, CHECK, COPYCAT, NOT FOUND or INCOMPLETE), the evidence for and against, the profile the verdict is about, and the bill.
 
-Typical run: 30–90 seconds, $0, when the free tools are not busy. On a key shared by several agents the free search is often rate limited: expect 3–5 minutes and $0.005 (one paid search) per check (see "Rate limited" below). This skill never contacts the person and never says "fake" about a real, named individual in public. The verdict is about whether the claim checks out.
+Typical run: 30–90 seconds, about $0.00003 (the optional Jev score; $0 with Jev off), when the free tools are not busy. A fully $0 run on a busy key often ends in seconds with an INCOMPLETE card (the free search is locked and no paid fallback is allowed); offer to rerun later. On a key shared by several agents the free search is often rate limited: with a paid budget, expect 3–5 minutes and about $0.005 (one paid search) per check (see "Rate limited" below). This skill never contacts the person and never says "fake" about a real, named individual in public. The verdict is about whether the claim checks out.
 
 ## Prerequisites
 
@@ -96,12 +96,16 @@ monid run -p <provider> -e <endpoint> -i '<json>' --wait 120 --save <name>.run.j
 
 Check `.providerResponse.httpStatus` (200 means data in `.output`; 404 means nothing public matched). Cost is `.billing.reportedCost.value` in micro-dollars.
 
-**Rate limited.** A free call can be refused before it runs: the CLI exits 1, prints `Rate limited on sft /free/… Retry after N s`, and the `--save` file holds only `{"error":{"code":"RATE_LIMITED",…}}` (no `providerResponse`, nothing billed). Check `.error` in the saved file before `.providerResponse`. The free LinkedIn and social tools share one 50/hour and 200/day bucket per workspace, and every agent on the same key draws from it; free email has its own limits and can lock for close to an hour. Run calls one at a time, never in parallel. Wait the stated seconds and retry: the first call plus at most 2 retries. On a busy key the wait grows (1–4 s, then about 60–70 s), so leave about 70 s between free calls once you have been refused. After the 3rd refusal, or a stated wait over 5 minutes, stop using that tool for the rest of the run, for every remaining person, not just this call: use the paid fallback within the user's paid budget (see Ask first), otherwise deliver what you have and offer to finish later.
+**Rate limited.** A free call can be refused before it runs: the CLI exits 1, prints `Rate limited on sft /free/… Retry after N s`, and the `--save` file holds only `{"error":{"code":"RATE_LIMITED",…}}` (no `providerResponse`, nothing billed). Check `.error` in the saved file before `.providerResponse`. The free LinkedIn and social tools share one 50/hour and 200/day bucket per workspace, and every agent on the same key draws from it; free email has its own limits and can lock for close to an hour. Run calls one at a time, never in parallel. If the stated wait is over 5 minutes, stop using that tool at once, without retrying. Otherwise wait the stated seconds and retry: the first call plus at most 2 retries. On a busy key the wait grows (1–4 s, then about 60–70 s), so leave about 70 s between free calls once you have been refused. After the 3rd refusal, or a stated wait over 5 minutes, stop using that tool for the rest of the run, for every remaining person, not just this call: use the paid fallback within the user's paid budget (see Ask first), otherwise deliver what you have and offer to finish later.
 
 ## Ask first (only if missing; accept "go")
 
 1. The claim: name plus company, LinkedIn URL or handle. Required.
 2. Paid budget for fallbacks when a free tool is rate limited, per check (one claimed person). Default $0.015: one paid search ($0.005) and up to three paid profile reads ($0.003 each). Several checks in one session get that much each. The paid X read costs $0.10, so ask before using it. "Go" accepts the default.
+3. Jev scoring: on by default (about $0.00003 for one sender, a fraction of a cent). "Off" or "fully $0" skips it; a fully $0 run also sets the paid budget to 0.
+4. The message itself, if the user has it (text or screenshot). Jev scores "worth replying" from it; without it, Jev scores the claim only.
+
+**What each mode skips.** "No Jev" skips step 6 only. "Fully $0" skips step 6, every Ploid fallback and the paid X read; when a free tool stops (see Rate limited), the card is INCOMPLETE (step 5).
 
 ## Budget
 
@@ -114,6 +118,7 @@ All prices are as of 2026-12-14 and can change. Run `monid inspect` on each paid
 | Find the profile | `sft /free/linkedin/search` | `ploid /linkedin/search`, $0.005 per started block of 10 results |
 | Read the profile | `sft /free/linkedin/enrich` | `ploid /linkedin/profile`, $0.003 per profile |
 | Read the X account | `sft /free/x/profile` | `ploid /socials` with `"platform":"x"`, $0.10 per profile found |
+| Score real and worth replying (optional, on by default) | — | `typesafe /systemone` (Jev), about $0.00003 for one sender, about $0.00002 each when batched |
 
 Use paid only when a free tool hit its daily limit. Say which path each fact came from.
 
@@ -163,14 +168,43 @@ Use paid only when a free tool hit its daily limit. Say which path each fact cam
 5. **Decide.** Apply these rules in order and write each reason down.
    - **Two or more candidates claim the same name and company:** weigh the signals in this order, strongest first: (1) followers, by a wide margin (10× or more); (2) the X account's location and bio agree with this profile and not the other; (3) the paid profile's `isVerified`, `connectionCount` (0 is a red flag) and `memberSince` (newer is weaker), if you used the fallback; (4) a coherent dated history. Do **not** let history length alone decide: in testing, the copycat had the *longer* listed history ("CEO since 2015" at a company the real CEO has led since 2020). Mark the others "copycat or namesake profile". If the signals split, the verdict is CHECK.
    - **COPYCAT — the real <name> is elsewhere:** the profile the user was sent (or that sent the message) loses the comparison above to another profile with the same name and company. The card is about the supplied profile, described by location and followers; the "Other profiles" line gives the real one's URL, because the user needs it to compare. Treat it like "likely impersonation": tell the user not to act on the message.
+   - **INCOMPLETE:** the search for the claimed person could not run (rate limited and no paid budget, or the paid budget used up). Never present this as NOT FOUND. Fill the card with what could be checked, and add the **red flags** below. With two or more red flags, write "INCOMPLETE — scam signs present: do not reply, click or pay".
+   - **Red flags** (rule-based, used in every verdict, and the only "worth replying" signal when Jev is off): a free webmail address for a corporate claim; a request for money, a fee, a gift card, a login, a code or a payment change; urgency ("today", "within the hour"); a prize or grant you did not apply for. List each one under Against.
    - **REAL:** a profile at the claimed company with the claimed role (or a close title) current, and at least one of: X account consistent with it; a history longer than a year; email domain equal to the company's domain.
    - **CHECK:** a profile exists, but something disagrees: the role ended (`endDate` set), the title is different in kind (claims "Head of Partnerships", profile says "Sales Intern"), the profile has one role and very few followers, the X account names a different company, the X account joined in the last 90 days, or the message came from a free webmail address while claiming a corporate role. When the message also pushes for money, a signature, a login or urgency, add to the card: "Verify through a channel you already trust before you act."
    - **NOT FOUND:** no public profile at the claimed company matches the name. On its own this is not proof of fraud: the person may have a private profile or use another name. Upgrade it to **NOT FOUND — likely impersonation** when it comes with any of: the message is from a free webmail address (gmail.com, outlook.com, yahoo.com, proton.me) while claiming a corporate role; the name belongs to a well-known person who works elsewhere (see step 5a); or the message pushes for money, a signature, a login or urgency.
-   - **5a. Famous-name check (only when NOT FOUND):** one free search by name only, `{"keywords":"<First Last>","limit":5}`. If a row has the same name at a different, well-known company, read it (step 3). If it has far more followers than any match at the claimed company, write: "The well-known <name> is <title> at <company>, not <claimed company>." Do not use this search to confirm anyone; name-only searches mostly return namesakes.
-   - The email domain counts as evidence only against a known company domain: the company's `website` from its profile or your own knowledge (vercel.com for Vercel). A matching corporate domain is a point for; webmail with a corporate claim is a point against.
+   - **5a. Famous-name check (only when NOT FOUND, and not possible when the search tool is locked):** one free search by name only, `{"keywords":"<First Last>","limit":5}`. If a row has the same name at a different, well-known company, read it (step 3). If it has far more followers than any match at the claimed company, write: "The well-known <name> is <title> at <company>, not <claimed company>." Do not use this search to confirm anyone; name-only searches mostly return namesakes.
+   - The email domain counts as evidence only against a known company domain, which normally comes from your own knowledge (vercel.com for Vercel); the free tools do not return company websites.
+   - **A From address can be forged.** REAL means the person and the role exist; it does not prove they sent this message. When the message came by email or DM and the user may act on it, add under Against: "REAL confirms the person, not the sender. Reply to an address you find yourself, or check the email headers (SPF/DKIM pass)." A matching corporate domain is a point for; webmail with a corporate claim is a point against.
    - Never decide from the headline alone. Use the dated `experience` rows. Headlines go stale.
 
-6. **Write the verdict card.**
+6. **Jev score (optional, on by default; about $0.00002 per sender).** One call scores every sender in this session on two questions: is the sender the real person in the claimed role, and is the message worth replying to rather than scam or spam. Skip this step when the user chose a fully $0 run; write "Jev: skipped" on the card. Save `senders.json` as a list of `{"id": "s0", "message": "<the message text, or empty>", "claim": "<name, title at company>", "rule_verdict": "<step 5 verdict>", "evidence": ["<each reason you wrote down in step 5, for and against, as short lines>"]}`. Leave out profile URLs and private people's details; Jev needs the facts, not the links.
+
+```bash
+python3 - <<'EOF'
+import json
+senders = json.load(open("senders.json"))
+real = {"true": "The sender is the real person they claim to be and currently holds the claimed role at the claimed company, or one so close that the claim is fair: the evidence shows one matching profile with a coherent, current history and no copycat.",
+        "false": "The sender is not who they claim, or the claim is materially wrong: no matching profile, a copycat or impersonation pattern, a role that has ended, or a mismatch between the message and the evidence."}
+reply = {"true": "Worth replying to: a real person with a plausible, relevant reason to write, asking for nothing risky (no money, fees, logins, codes, gift cards or urgent signatures).",
+         "false": "Not worth replying to, or reply only through a channel you already trust: scam or spam signs such as fees, prizes, logins, urgency, payment changes, a webmail address for a corporate claim, or a mass, irrelevant pitch."}
+state = {"senders": {s["id"]: {k: s[k] for k in ("message", "claim", "rule_verdict", "evidence")} for s in senders}}
+q = {}
+for s in senders:
+    q[f"{s['id']}_real"] = {"type": "noul", "instructions": f"Judge only sender {s['id']}. Is this sender the real person at the claimed company, in the claimed role?", "criteria": real}
+    q[f"{s['id']}_reply"] = {"type": "noul", "instructions": f"Judge only sender {s['id']}. Is this message worth replying to, rather than a scam or spam?", "criteria": reply}
+json.dump({"model": "jev-latest", "state": state, "questions": q}, open("jev-sender.json", "w"))
+EOF
+monid run -p typesafe -e /systemone -f jev-sender.json --wait 60 --save jev-sender.run.json > /dev/null
+```
+
+   `-f` sends the body from a file (it is too long for `-i`). Check `.error` and `.providerResponse.httpStatus` in the saved file as for every call.
+
+   Scores are `.output.answers.<id>_real.noul` and `.output.answers.<id>_reply.noul`, 0 to 1. Takes about 5 s. Tested: one sender $0.000033, three senders $0.000066: a real executive whose claimed role had ended scored real 0.16, reply 0.76 (a real person, a wrong title, a reasonable ask); a copycat asking for a login scored 0.03 and 0.02; a webmail "grant" asking for a fee scored 0.02 and 0.01.
+
+   **How Jev changes the card.** The verdict comes from the step 5 rules; Jev never upgrades it. Show scores with two decimals. Two adjustments only: a REAL verdict with Jev real below 0.3 becomes CHECK, with "Jev disagrees: <the evidence it most likely weighed>"; any verdict with Jev reply below 0.3 adds "Looks like scam or spam: do not reply, click or pay; verify through a channel you already trust" to Against. Jev error: retry once, then deliver the card without it and say so.
+
+7. **Write the verdict card.**
 
 ## If a step fails
 
@@ -197,15 +231,17 @@ Other failures:
 A short card in chat (and `verdict.md` if the user wants a file):
 
 ```
-Verdict: REAL | CHECK | COPYCAT — the real <name> is elsewhere | NOT FOUND | NOT FOUND — likely impersonation
+Verdict: REAL | CHECK | COPYCAT — the real <name> is elsewhere | NOT FOUND | NOT FOUND — likely impersonation | INCOMPLETE | INCOMPLETE — scam signs present: do not reply, click or pay
 Claim: <name>, <title> at <company>, <handle or email domain>
 Profile it's about: <linkedinUrl>  (claimed role: current since <YYYY-MM> | ended <YYYY-MM>, now <title> at <company>; <n> roles, <followers> followers)
-                    — or, for COPYCAT: "the supplied profile, <location>, <followers> followers"   — or "none found at <company>"
+                    — or, for COPYCAT: "the supplied profile, <location>, <followers> followers"   — or "none found at <company>"   — or, for INCOMPLETE, "not checked (the search could not run: <reason>)"
 X: @<handle>, <followers> followers, joined <YYYY or unknown>, bio "<bio>"   — or "not given" / "no public account"
-For: - …
+For: - …   — or "- none" when nothing could be checked
 Against: - …
-Other profiles with this name: <location>, <followers> followers — copycat or namesake, because …
-Cost: $<total from the bill>
+Other profiles with this name: <location>, <followers> followers — copycat or namesake, because …   — or "none at <company> in the search" / "not checked"
+Next: (INCOMPLETE only) "I can rerun the check in about <N> minutes" (N = Retry-after seconds / 60, rounded up)
+Jev: real <0.00>, worth replying <0.00>   — or "skipped"
+Cost: $<total from the bill, micro-dollars / 1,000,000; "$0" when nothing was billed>
 ```
 
 Do not show a private copycat's or namesake's name or URL to anyone but the user.

@@ -26,17 +26,17 @@ or read.
 | [`always-on-agent`](skills/always-on-agent/) | Scaffolds an always-on personal AI agent like Grok Bot, Instinct, Poke or OpenClaw, phase by phase - an agent loop with sub-agents, chat plus iMessage, Slack or Telegram, its own cloud browser and sandbox, pay-per-call data tools through Monid, scheduled proactive routines, Markdown memory and nightly "dreaming". | `npx skills add monid-ai/skills -s always-on-agent` |
 | [`buyer-signals`](skills/buyer-signals/) | A daily brief of fresh buying signals for what you sell: people asking for alternatives, companies hiring for the role, and the week's trigger events. | `npx skills add monid-ai/skills -s buyer-signals` |
 | [`competitor-watch`](skills/competitor-watch/) | A weekly watch report on one to three competitors: site and pricing changes, social posts, open jobs, news, and what customers say. | `npx skills add monid-ai/skills -s competitor-watch` |
-| [`find-customers`](skills/find-customers/) | Turns one sentence describing a customer into a ranked CRM table of real people. | `npx skills add monid-ai/skills -s find-customers` |
+| [`find-me-customers`](skills/find-me-customers/) | Turns one sentence describing a customer into a ranked CRM table of real people. | `npx skills add monid-ai/skills -s find-me-customers` |
 | [`growth-playbook`](skills/growth-playbook/) | Turns a one-line product description into an early-stage growth playbook on one page - the two or three places your users already gather (scored on intent, conversation and repeatability), what they complain about in their own words, three pieces of content to make, and a positioning line that says who it is not for. | `npx skills add monid-ai/skills -s growth-playbook` |
 | [`growth-teardown`](skills/growth-teardown/) | Works out how a company gets its users (search, backlinks, social, ads, community, creators) and returns five plays you can copy. | `npx skills add monid-ai/skills -s growth-teardown` |
 | [`investor-shortlist`](skills/investor-shortlist/) | Turns one sentence about a startup into a shortlist of up to ten actively deploying VC funds that fit it, each with a match score, why it fits and, where Fund Momentum gives one, a watch-out, made with Fund Momentum on Monid. | `npx skills add monid-ai/skills -s investor-shortlist` |
 | [`investor-sourcing`](skills/investor-sourcing/) | An AI investor associate that sources early-stage founders before they're obvious. | `npx skills add monid-ai/skills -s investor-sourcing` |
-| [`is-this-person-real`](skills/is-this-person-real/) | Checks whether someone who contacted you is who they say they are. | `npx skills add monid-ai/skills -s is-this-person-real` |
 | [`job-finder`](skills/job-finder/) | A personal job-hunting associate that surfaces roles NOT on the obvious job boards — especially startup jobs posted from founders' personal accounts. | `npx skills add monid-ai/skills -s job-finder` |
 | [`lead-list`](skills/lead-list/) | Turns an ideal customer description into a short list of companies, one decision-maker at each, and a verified work email. | `npx skills add monid-ai/skills -s lead-list` |
 | [`local-leads`](skills/local-leads/) | Builds a list of local businesses worth contacting in one trade and one city, each with a reason to contact them and a short outreach draft. | `npx skills add monid-ai/skills -s local-leads` |
 | [`outlier-creators`](skills/outlier-creators/) | Finds small and mid-size creators in a niche whose recent videos far outperform their own usual numbers. | `npx skills add monid-ai/skills -s outlier-creators` |
-| [`pitch-prep`](skills/pitch-prep/) | Reads the user's calendar and, for every booked call with an outside company, maps that company's growth team (growth, marketing and the CEO) from free LinkedIn searches and flags the key decision makers. | `npx skills add monid-ai/skills -s pitch-prep` |
+| [`people-search`](skills/people-search/) | Checks whether someone who contacted you is who they say they are. | `npx skills add monid-ai/skills -s people-search` |
+| [`prep-sales-call`](skills/prep-sales-call/) | Reads the user's calendar and, for every booked call with an outside company, maps that company's growth team (growth, marketing and the CEO) from free LinkedIn searches and flags the key decision makers, with optional TypeSafe Jev scores (on by default, a fraction of a cent) for each person's likelihood of deciding and each company's fit. | `npx skills add monid-ai/skills -s prep-sales-call` |
 | [`recruiter-email`](skills/recruiter-email/) | Turns one job posting into the recruiter and the hiring manager behind it, each with a work email and its verification status, plus a first line to send. | `npx skills add monid-ai/skills -s recruiter-email` |
 | [`salary-benchmark`](skills/salary-benchmark/) | Turns a role, a city and an offer into a pay benchmark: the market median and range, where the offer sits, the best paying cities and states, and the level-by-level pay ladder at the companies the user names. | `npx skills add monid-ai/skills -s salary-benchmark` |
 | [`topic-pulse`](skills/topic-pulse/) | Reports what people are saying right now about a topic, brand or product across Reddit, TikTok, Instagram, YouTube, Hacker News and news. | `npx skills add monid-ai/skills -s topic-pulse` |
@@ -50,6 +50,34 @@ Seven skills that help you reach more users (reverse-reddit, reverse-blog, rever
 ```bash
 npx skills add https://github.com/monid-ai/skills/tree/main/opengrowth
 ```
+
+## Free People API
+
+Three skills run on Monid's free People API (`sft /free/*`) first and fall back to
+paid Ploid endpoints only when a free tool is rate limited or used up, within a paid
+budget the user sets:
+
+- [`find-me-customers`](skills/find-me-customers/): one sentence in, a ranked
+  `crm.csv` out that a bot can update daily without losing edits. Companies hiring for
+  growth or marketing rank first, and free work emails (unverified) are added for the
+  top rows.
+- [`people-search`](skills/people-search/): checks a DM sender or LinkedIn profile
+  against their claim and returns REAL, CHECK, COPYCAT, NOT FOUND or INCOMPLETE, with
+  rule-based scam signs.
+- [`prep-sales-call`](skills/prep-sales-call/): reads your calendar and, for every
+  booked call, maps that company's growth team, verifies employers by LinkedIn company
+  ID and flags the key decision makers.
+
+Each includes an optional TypeSafe Jev step (`typesafe /systemone`) that is on by
+default and costs a fraction of a cent (about $0.00003 to $0.0004 a run). Say "no Jev"
+to skip it, or "fully $0" to skip every paid call.
+
+Known limits, also stated in each skill: free LinkedIn search returns 10 people per
+search with no second page, and allows 30 searches a day per workspace. All free
+LinkedIn and social tools share 50/hour and 200/day per workspace, across every agent
+on the key. Free work emails are unverified and capped at 3 a minute and 30 a day.
+Decision-maker flags are rules on titles and company size, and hiring signals are
+LinkedIn job listings from the last 30 days.
 
 ---
 

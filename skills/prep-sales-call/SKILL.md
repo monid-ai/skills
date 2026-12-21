@@ -1,6 +1,6 @@
 ---
 name: prep-sales-call
-version: 0.3.0
+version: 0.3.1
 description: Reads the user's calendar and, for every booked call with an outside company, maps that company's growth team (growth, marketing and the CEO) from free LinkedIn searches and flags the key decision makers, with optional TypeSafe Jev scores (on by default, a fraction of a cent) for each person's likelihood of deciding and each company's fit. Takes a pasted list of meetings, a calendar export (ICS or CSV), or a connected calendar tool if the agent has one. Outputs one growth-team map per company, in meeting order. Use for "prep me for this week's calls", "read my calendar and map the growth team for every booked call", "who decides at the companies I'm meeting", "prep me for tomorrow's sales call". Free Monid endpoints first (sft), Ploid paid only as a fallback.
 ---
 
@@ -78,6 +78,19 @@ Verify balance with `monid balance` if you suspect it's empty.
   If the API docs show a response shape `{ output: { foo, bar } }`, the saved
   file's top-level keys are `foo` and `bar` — jq paths drop the `.output.`
   prefix. Without `-o` (i.e. stdout + `-j`), the full envelope is preserved.
+- **An endpoint marked BYOK runs on the workspace's own vendor account.**
+  `monid discover` shows `BYOK: vendor bills` in its Price column and
+  `monid inspect` says so under Pricing; with `-j` it carries `byok`. Monid
+  does not charge a call on those credentials: the vendor bills the
+  workspace. In a cost estimate or report, say so instead of quoting the
+  price card, and never call such a call free. With `fallback on`, a call the
+  vendor refuses can be repeated on Monid's key: estimated from the price
+  card, made only within `maxCost` and what the wallet, budget and run cap
+  allow, and charged as any run on Monid's key, which can be more than the
+  estimate. In the API, `maxCost: 0` rules out a paid fallback, but
+  `monid run` has no option to send a `maxCost`, so with the CLI one is
+  possible. Only the user can rule it out, by turning off "Fall back to
+  Monid's key" for that provider in the Monid dashboard.
 
 <!-- TEMPLATE:prerequisites.md END -->
 

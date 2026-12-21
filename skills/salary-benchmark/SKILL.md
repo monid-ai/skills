@@ -1,6 +1,6 @@
 ---
 name: salary-benchmark
-version: 0.1.0
+version: 0.1.1
 description: Turns a role, a city and an offer into a pay benchmark: the market median and range, where the offer sits, the best paying cities and states, and the level-by-level pay ladder at the companies the user names. Use when the user wants to know what a job pays, whether an offer is fair, or how companies compare by level. Also for "what do software engineers make in Seattle", "is $150K a good offer", "compare Google and Meta entry level pay", "salary benchmark". A role plus an optional city, offer and company list in, benchmark.md plus ladders.csv out, with the bill.
 ---
 
@@ -71,6 +71,19 @@ Verify balance with `monid balance` if you suspect it's empty.
   If the API docs show a response shape `{ output: { foo, bar } }`, the saved
   file's top-level keys are `foo` and `bar` — jq paths drop the `.output.`
   prefix. Without `-o` (i.e. stdout + `-j`), the full envelope is preserved.
+- **An endpoint marked BYOK runs on the workspace's own vendor account.**
+  `monid discover` shows `BYOK: vendor bills` in its Price column and
+  `monid inspect` says so under Pricing; with `-j` it carries `byok`. Monid
+  does not charge a call on those credentials: the vendor bills the
+  workspace. In a cost estimate or report, say so instead of quoting the
+  price card, and never call such a call free. With `fallback on`, a call the
+  vendor refuses can be repeated on Monid's key: estimated from the price
+  card, made only within `maxCost` and what the wallet, budget and run cap
+  allow, and charged as any run on Monid's key, which can be more than the
+  estimate. In the API, `maxCost: 0` rules out a paid fallback, but
+  `monid run` has no option to send a `maxCost`, so with the CLI one is
+  possible. Only the user can rule it out, by turning off "Fall back to
+  Monid's key" for that provider in the Monid dashboard.
 
 <!-- TEMPLATE:prerequisites.md END -->
 

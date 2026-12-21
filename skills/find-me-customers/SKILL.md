@@ -1,6 +1,6 @@
 ---
 name: find-me-customers
-version: 0.2.0
+version: 0.2.1
 description: Turns one sentence describing a customer into a ranked CRM table of real people. Free LinkedIn search finds them, a LinkedIn jobs search flags companies with recent growth or marketing hiring posts (the top qualifier), an optional TypeSafe Jev score ranks them, and free work emails are added for the top rows. Ends in crm.csv, a simple table a bot can update every day without losing anyone's edits. Use when a founder says "find my first 10 customers", "find heads of growth at SF startups who'd buy X", "who should I pitch", "build me a lead list" or "keep my lead list fresh daily". Free Monid endpoints first (sft), Ploid paid only as a fallback.
 ---
 
@@ -74,6 +74,19 @@ Verify balance with `monid balance` if you suspect it's empty.
   If the API docs show a response shape `{ output: { foo, bar } }`, the saved
   file's top-level keys are `foo` and `bar` — jq paths drop the `.output.`
   prefix. Without `-o` (i.e. stdout + `-j`), the full envelope is preserved.
+- **An endpoint marked BYOK runs on the workspace's own vendor account.**
+  `monid discover` shows `BYOK: vendor bills` in its Price column and
+  `monid inspect` says so under Pricing; with `-j` it carries `byok`. Monid
+  does not charge a call on those credentials: the vendor bills the
+  workspace. In a cost estimate or report, say so instead of quoting the
+  price card, and never call such a call free. With `fallback on`, a call the
+  vendor refuses can be repeated on Monid's key: estimated from the price
+  card, made only within `maxCost` and what the wallet, budget and run cap
+  allow, and charged as any run on Monid's key, which can be more than the
+  estimate. In the API, `maxCost: 0` rules out a paid fallback, but
+  `monid run` has no option to send a `maxCost`, so with the CLI one is
+  possible. Only the user can rule it out, by turning off "Fall back to
+  Monid's key" for that provider in the Monid dashboard.
 
 <!-- TEMPLATE:prerequisites.md END -->
 

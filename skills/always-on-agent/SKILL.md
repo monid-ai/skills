@@ -170,6 +170,8 @@ Check: give a goal that needs outside data (for example "find three competitors'
 
 Check: ask for an email and confirm a card appears and nothing is sent until the user approves.
 
+For scheduled work where the reviewer may be away from chat, try the optional [draft review after the worker exits](examples/draft-review/README.md). Its offline example shows how a second worker can queue the same draft once after an approval, even when jobs retry.
+
 ### Phase 5: go where the user is
 
 1. Add Chat SDK (`lib/bot.ts`, `lib/handle-message.ts`, the webhook route). Slack or Telegram first, since setup is instant.

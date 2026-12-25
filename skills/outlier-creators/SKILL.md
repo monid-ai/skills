@@ -1,6 +1,6 @@
 ---
 name: outlier-creators
-version: 0.1.0
+version: 0.1.1
 description: Finds small and mid-size creators in a niche whose recent videos far outperform their own usual numbers. Use when the user wants small or mid-size creators in a niche whose recent videos far outperform their own usual numbers. Also for "find outlier creators", "who is blowing up in <niche>", "creators to sponsor for <product>", "find UGC creators before they get big". Niche and platform in, a ranked creators.csv and a top-10 shortlist.md out, with the bill.
 ---
 
@@ -73,6 +73,17 @@ Verify balance with `monid balance` if you suspect it's empty.
   If the API docs show a response shape `{ output: { foo, bar } }`, the saved
   file's top-level keys are `foo` and `bar` — jq paths drop the `.output.`
   prefix. Without `-o` (i.e. stdout + `-j`), the full envelope is preserved.
+- **An endpoint marked BYOK is billed by the vendor, not by Monid.**
+  `monid inspect` says so under Notes and `monid discover` under Hints; with
+  `-j` the endpoint carries `byok`. In a cost estimate or the bill, write
+  `billed by <vendor>` for such a call, without an amount, and never call it
+  free. The price card is Monid's price: quote it only for a fallback, never
+  as what the vendor charges, not even as a reference. With fallback on, a
+  call the vendor refuses can be repeated on Monid's key and charged at the
+  price card or more: count that against the spend cap before you run it.
+  `monid run` cannot send `maxCost`, so only a workspace admin can rule that
+  charge out, by turning off "Fall back to Monid's key" for that provider in
+  the Monid dashboard.
 
 <!-- TEMPLATE:prerequisites.md END -->
 

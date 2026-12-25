@@ -1,6 +1,6 @@
 ---
 name: prep-sales-call
-version: 0.3.0
+version: 0.3.1
 description: Reads the user's calendar and, for every booked call with an outside company, maps that company's growth team (growth, marketing and the CEO) from free LinkedIn searches and flags the key decision makers, with optional TypeSafe Jev scores (on by default, a fraction of a cent) for each person's likelihood of deciding and each company's fit. Takes a pasted list of meetings, a calendar export (ICS or CSV), or a connected calendar tool if the agent has one. Outputs one growth-team map per company, in meeting order. Use for "prep me for this week's calls", "read my calendar and map the growth team for every booked call", "who decides at the companies I'm meeting", "prep me for tomorrow's sales call". Free Monid endpoints first (sft), Ploid paid only as a fallback.
 ---
 
@@ -78,6 +78,17 @@ Verify balance with `monid balance` if you suspect it's empty.
   If the API docs show a response shape `{ output: { foo, bar } }`, the saved
   file's top-level keys are `foo` and `bar` — jq paths drop the `.output.`
   prefix. Without `-o` (i.e. stdout + `-j`), the full envelope is preserved.
+- **An endpoint marked BYOK is billed by the vendor, not by Monid.**
+  `monid inspect` says so under Notes and `monid discover` under Hints; with
+  `-j` the endpoint carries `byok`. In a cost estimate or the bill, write
+  `billed by <vendor>` for such a call, without an amount, and never call it
+  free. The price card is Monid's price: quote it only for a fallback, never
+  as what the vendor charges, not even as a reference. With fallback on, a
+  call the vendor refuses can be repeated on Monid's key and charged at the
+  price card or more: count that against the spend cap before you run it.
+  `monid run` cannot send `maxCost`, so only a workspace admin can rule that
+  charge out, by turning off "Fall back to Monid's key" for that provider in
+  the Monid dashboard.
 
 <!-- TEMPLATE:prerequisites.md END -->
 

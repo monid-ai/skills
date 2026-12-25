@@ -1,6 +1,6 @@
 ---
 name: people-search
-version: 0.1.0
+version: 0.1.1
 description: Checks whether someone who contacted you is who they say they are. Takes a screenshot of a DM or email, or a name plus claimed company, title, LinkedIn URL or X handle, cross-checks free LinkedIn search, the free LinkedIn profile and the free X profile, and returns REAL, CHECK, COPYCAT, NOT FOUND or INCOMPLETE with reasons, plus an optional TypeSafe Jev score (on by default, a fraction of a cent) for "real person at the claimed company" and "worth replying to vs scam or spam". Handles namesakes and copycat profiles, including when the profile you were sent is the copycat. Use for "is this person who they say they are?", "is this recruiter legit?", "check this sender", "does this person actually work at X?". Free Monid endpoints first (sft), Ploid paid only as a fallback.
 ---
 
@@ -73,6 +73,17 @@ Verify balance with `monid balance` if you suspect it's empty.
   If the API docs show a response shape `{ output: { foo, bar } }`, the saved
   file's top-level keys are `foo` and `bar` — jq paths drop the `.output.`
   prefix. Without `-o` (i.e. stdout + `-j`), the full envelope is preserved.
+- **An endpoint marked BYOK is billed by the vendor, not by Monid.**
+  `monid inspect` says so under Notes and `monid discover` under Hints; with
+  `-j` the endpoint carries `byok`. In a cost estimate or the bill, write
+  `billed by <vendor>` for such a call, without an amount, and never call it
+  free. The price card is Monid's price: quote it only for a fallback, never
+  as what the vendor charges, not even as a reference. With fallback on, a
+  call the vendor refuses can be repeated on Monid's key and charged at the
+  price card or more: count that against the spend cap before you run it.
+  `monid run` cannot send `maxCost`, so only a workspace admin can rule that
+  charge out, by turning off "Fall back to Monid's key" for that provider in
+  the Monid dashboard.
 
 <!-- TEMPLATE:prerequisites.md END -->
 
